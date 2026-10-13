@@ -1,0 +1,4 @@
+interface:
+  display_name: "學校公告與圖片"
+  short_description: "先把想法寫成學校網頁公告，再點選下一步生成含文字的公告圖片"
+  default_prompt: "使用 $idea-to-web-content，將我的想法整理為學校公告，並提供生成公告圖片的下一步。"
