@@ -1,15 +1,24 @@
 # 個人 Codex Skills
 
-此儲存庫備份 5 個個人 Skill。每個 Skill 位於 `skills/` 下，包含 `SKILL.md` 與所需參考檔案。
+此私人儲存庫保存個人技能。每個技能位於 `skills/` 下，包含 `SKILL.md` 及所需的參考檔、腳本或素材。
 
-| 中文顯示名稱 | 英文叫用名稱 |
+| 中文名稱 | 英文叫用名稱 |
 | --- | --- |
 | 學校公文擬稿 | `$taiwan-school-official-writing` |
-| 臺南特教工程進度總覽 | `$tnmr-project-progress-update` |
-| 無障礙斜坡道網站更新 | `$accessibility-ramp-site-update` |
-| 校園修繕照片月報 | `$maintenance-photo-report` |
 | 學校公告與圖片 | `$idea-to-web-content` |
+| 校園修繕照片月報 | `$maintenance-photo-report` |
+| 無障礙斜坡道網站更新 | `$accessibility-ramp-site-update` |
+| 臺南特教工程進度總覽 | `$tnmr-project-progress-update` |
+| A4 三折三角桌牌 | `$a4-triangular-tent-cards` |
+| 研習會議逐字稿詳細摘要 | `$meeting-transcript-summary-drive` |
+| 從 GitHub 取用我的技能 | `$my-github-skills` |
 
-中文名稱只用於辨識；Skill 的英文識別名稱與使用方式維持不變。
+## 在另一台電腦取用
 
-這是從此電腦的 Codex Skill 資料夾單向同步到私人 GitHub 儲存庫的備份。請在 `~/.codex/skills/` 下修改對應的 Skill；背景服務約每 5 秒檢查一次變更，並在網路可用時自動上傳。GitHub 上的變更不會自動覆蓋本機 Skill。
+先用擁有本私人儲存庫存取權的 GitHub 帳號登入，並在 Codex 中啟用 GitHub 連線。第一次請 Codex 執行：
+
+> 請從我的私人 GitHub 儲存庫 hsiang0422-star/codex-skills 安裝 skills/my-github-skills；再從這個儲存庫取得我需要的個人技能。
+
+完成第一次安裝後，可以直接說「從 GitHub 取得我的研習摘要技能」或「更新我的三折桌牌技能」。Codex 會依 `my-github-skills` 的指引比對、備份並取回對應的完整技能資料夾。技能安裝或更新後，如果尚未出現在技能清單，請開啟新對話或重新啟動 Codex。
+
+這台 Mac 會把上述個人技能從 `~/.codex/skills/` 單向備份到 GitHub；其他電腦按需從 GitHub 取得。各電腦的 GitHub 登入與 Codex 連線需要各自完成。Google 雲端硬碟的「技能資料夾」另有備份，不會因 GitHub 更新而自動改寫。
