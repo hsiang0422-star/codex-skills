@@ -58,9 +58,9 @@ def make_display(school, heading, person, font_path):
     centered(draw, heading, 138, 54, WIDTH - 140, font_path)
     draw.line((760, 234, WIDTH - 760, 234), fill='#bfc7cd', width=3)
     centered(draw, person['group'], 298, 103, WIDTH - 140, font_path)
-    designation = f"職務：{person['assignment']}　職稱：{person['position']}"
-    centered(draw, designation, 454, 62, WIDTH - 140, font_path, MUTED)
-    centered(draw, person['name'], 610, 171, WIDTH - 140, font_path)
+    centered(draw, person['assignment'], 430, 62, WIDTH - 140, font_path, MUTED)
+    formal_name = person.get('formal_name', f"{person['position']} {person['name']}")
+    centered(draw, formal_name, 570, 112, WIDTH - 140, font_path)
     return panel
 
 
