@@ -65,35 +65,41 @@ def make_display(school, heading, person, font_path):
     draw.line((WIDTH // 2 - 215, 308, WIDTH // 2 + 215, 308),
               fill=GOLD, width=5)
 
-    # All of the person's designation appears on one horizontal line.
-    draw.rounded_rectangle((112, 375, WIDTH - 112, 642),
+    # Stack the person's designation above their larger, bold name.
+    draw.rounded_rectangle((112, 375, WIDTH - 112, 690),
                            radius=25, fill='#f2f7f8', outline='#d9e6e8', width=3)
     role = f"{person['group']}{person['assignment']}"
-    formal_name = person.get('formal_name', f"{person['position']} {person['name']}")
-    identity = formal_name
-    gap = 110
-    for size in range(110, 65, -2):
-        font = ImageFont.truetype(font_path, size)
-        role_width = draw.textbbox((0, 0), role, font=font)[2]
-        identity_width = draw.textbbox((0, 0), identity, font=font)[2]
-        if role_width + gap + identity_width <= WIDTH - 330:
+    title = f"{role}｜{person['position']}"
+    title_size = 64
+    while title_size >= 38:
+        title_font = ImageFont.truetype(font_path, title_size)
+        title_box = draw.textbbox((0, 0), title, font=title_font)
+        if title_box[2] - title_box[0] <= WIDTH - 420:
             break
+        title_size -= 2
     else:
-        raise ValueError(f'稱謂過長，無法單行排入桌牌：{role} {identity}')
-    left = (WIDTH - role_width - gap - identity_width) / 2
-    top = 444
-    role_box = draw.textbbox((0, 0), role, font=font)
-    identity_box = draw.textbbox((0, 0), identity, font=font)
-    draw.text((left, top - role_box[1]), role, font=font, fill=TEAL)
-    draw.line((left + role_width + gap / 2, top + 2,
-               left + role_width + gap / 2, top + size - 3),
-              fill=GOLD, width=5)
-    draw.text((left + role_width + gap, top - identity_box[1]),
-              identity, font=font, fill=INK)
+        raise ValueError(f'頭銜過長，無法清楚排入桌牌：{title}')
+    draw.text(((WIDTH - (title_box[2] - title_box[0])) / 2,
+               420 - title_box[1]), title, font=title_font, fill=TEAL)
+
+    name = person['name']
+    name_size = 132
+    while name_size >= 78:
+        name_font = ImageFont.truetype(font_path, name_size)
+        name_box = draw.textbbox((0, 0), name, font=name_font,
+                                 stroke_width=max(2, name_size // 40))
+        if name_box[2] - name_box[0] <= WIDTH - 420:
+            break
+        name_size -= 2
+    else:
+        raise ValueError(f'姓名過長，無法清楚排入桌牌：{name}')
+    stroke = max(2, name_size // 40)
+    draw.text(((WIDTH - (name_box[2] - name_box[0])) / 2,
+               520 - name_box[1]), name, font=name_font, fill=INK,
+               stroke_width=stroke, stroke_fill=INK)
     draw.line((WIDTH // 2 - 75, 735, WIDTH // 2 + 75, 735),
               fill='#c5d3d9', width=3)
     return panel
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
