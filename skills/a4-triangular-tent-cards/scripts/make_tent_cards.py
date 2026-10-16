@@ -53,6 +53,26 @@ def centered(draw, text, y, size, max_width, font_path, color=INK):
               font=font, fill=color)
 
 
+def spaced_name(draw, text, y, size, min_size, max_width, font_path):
+    """Center a name with restrained tracking, including longer titles."""
+    for current_size in range(size, min_size - 1, -2):
+        font = ImageFont.truetype(font_path, current_size)
+        stroke = max(2, current_size // 40)
+        tracking = round(current_size * 0.11)
+        advances = [draw.textlength(char, font=font) for char in text]
+        width = sum(advances) + tracking * max(0, len(text) - 1) + 2 * stroke
+        if width <= max_width:
+            break
+    else:
+        raise ValueError(f'姓名過長，無法清楚排入桌牌：{text}')
+    whole_box = draw.textbbox((0, 0), text, font=font, stroke_width=stroke)
+    x = (WIDTH - width) / 2 + stroke
+    for char, advance in zip(text, advances):
+        draw.text((x, y - whole_box[1]), char, font=font, fill=INK,
+                  stroke_width=stroke, stroke_fill=INK)
+        x += advance + tracking
+
+
 def make_display(school, heading, person, font_path):
     panel = Image.new('RGB', (WIDTH, FOLD_2 - FOLD_1), 'white')
     draw = ImageDraw.Draw(panel)
@@ -83,20 +103,7 @@ def make_display(school, heading, person, font_path):
                420 - title_box[1]), title, font=title_font, fill=TEAL)
 
     name = person.get('display_name', person['name'])
-    name_size = 132
-    while name_size >= 78:
-        name_font = ImageFont.truetype(font_path, name_size)
-        name_box = draw.textbbox((0, 0), name, font=name_font,
-                                 stroke_width=max(2, name_size // 40))
-        if name_box[2] - name_box[0] <= WIDTH - 420:
-            break
-        name_size -= 2
-    else:
-        raise ValueError(f'姓名過長，無法清楚排入桌牌：{name}')
-    stroke = max(2, name_size // 40)
-    draw.text(((WIDTH - (name_box[2] - name_box[0])) / 2,
-               520 - name_box[1]), name, font=name_font, fill=INK,
-               stroke_width=stroke, stroke_fill=INK)
+    spaced_name(draw, name, 520, 132, 78, WIDTH - 420, font_path)
     draw.line((WIDTH // 2 - 75, 735, WIDTH // 2 + 75, 735),
               fill='#c5d3d9', width=3)
     return panel
