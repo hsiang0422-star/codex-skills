@@ -70,7 +70,7 @@ def make_display(school, heading, person, font_path):
                            radius=25, fill='#f2f7f8', outline='#d9e6e8', width=3)
     role = f"{person['group']}{person['assignment']}"
     formal_name = person.get('formal_name', f"{person['position']} {person['name']}")
-    identity = f"{person['position']}　{formal_name}"
+    identity = formal_name
     gap = 110
     for size in range(110, 65, -2):
         font = ImageFont.truetype(font_path, size)
