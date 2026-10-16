@@ -40,6 +40,18 @@ def choose_font(explicit):
     raise SystemExit('找不到繁體中文字型，請以 --font 指定字型檔。')
 
 
+def choose_name_font(fallback):
+    candidates = [
+        ('/System/Library/Fonts/Supplemental/Songti.ttc', 7),  # Songti TC Regular
+        ('C:/Windows/Fonts/mingliu.ttc', 0),
+        ('/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc', 0),
+    ]
+    for path, index in candidates:
+        if Path(path).is_file():
+            return path, index
+    return fallback, 0
+
+
 def centered(draw, text, y, size, max_width, font_path, color=INK):
     while size >= 35:
         font = ImageFont.truetype(font_path, size)
@@ -53,27 +65,25 @@ def centered(draw, text, y, size, max_width, font_path, color=INK):
               font=font, fill=color)
 
 
-def spaced_name(draw, text, y, size, min_size, max_width, font_path):
+def spaced_name(draw, text, y, size, min_size, max_width, font_path, font_index):
     """Center a name with restrained tracking, including longer titles."""
     for current_size in range(size, min_size - 1, -2):
-        font = ImageFont.truetype(font_path, current_size)
-        stroke = max(2, current_size // 40)
+        font = ImageFont.truetype(font_path, current_size, index=font_index)
         tracking = round(current_size * 0.11)
         advances = [draw.textlength(char, font=font) for char in text]
-        width = sum(advances) + tracking * max(0, len(text) - 1) + 2 * stroke
+        width = sum(advances) + tracking * max(0, len(text) - 1)
         if width <= max_width:
             break
     else:
         raise ValueError(f'姓名過長，無法清楚排入桌牌：{text}')
-    whole_box = draw.textbbox((0, 0), text, font=font, stroke_width=stroke)
-    x = (WIDTH - width) / 2 + stroke
+    whole_box = draw.textbbox((0, 0), text, font=font)
+    x = (WIDTH - width) / 2
     for char, advance in zip(text, advances):
-        draw.text((x, y - whole_box[1]), char, font=font, fill=INK,
-                  stroke_width=stroke, stroke_fill=INK)
+        draw.text((x, y - whole_box[1]), char, font=font, fill=INK)
         x += advance + tracking
 
 
-def make_display(school, heading, person, font_path):
+def make_display(school, heading, person, font_path, name_font):
     panel = Image.new('RGB', (WIDTH, FOLD_2 - FOLD_1), 'white')
     draw = ImageDraw.Draw(panel)
     panel_height = panel.height
@@ -103,7 +113,7 @@ def make_display(school, heading, person, font_path):
                420 - title_box[1]), title, font=title_font, fill=TEAL)
 
     name = person.get('display_name', person['name'])
-    spaced_name(draw, name, 520, 132, 78, WIDTH - 420, font_path)
+    spaced_name(draw, name, 520, 132, 78, WIDTH - 420, *name_font)
     draw.line((WIDTH // 2 - 75, 735, WIDTH // 2 + 75, 735),
               fill='#c5d3d9', width=3)
     return panel
@@ -127,6 +137,7 @@ def main():
             raise SystemExit('每人均需填寫 group、assignment、position、name。')
 
     font_path = choose_font(args.font)
+    name_font = choose_name_font(font_path)
     doc = Document()
     section = doc.sections[0]
     section.page_width, section.page_height = Mm(210), Mm(297)
@@ -137,7 +148,7 @@ def main():
     with TemporaryDirectory() as tmp:
         for i, person in enumerate(people):
             page = Image.new('RGB', (WIDTH, HEIGHT), 'white')
-            display = make_display(school, heading, person, font_path)
+            display = make_display(school, heading, person, font_path, name_font)
             # The central pair folds into a V. Invert the upper face so both
             # sides read upright after folding at the middle crease.
             page.paste(display.rotate(180), (0, FOLD_1))
