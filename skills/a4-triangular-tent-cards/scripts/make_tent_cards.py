@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create A4 portrait, four-panel triangular tent cards from JSON."""
+"""Create centered-display A4 triangular tent cards from a JSON roster."""
 
 import argparse
 import json
@@ -15,11 +15,9 @@ from docx.shared import Mm
 PX_PER_MM = 300 / 25.4
 WIDTH = round(200 * PX_PER_MM)
 HEIGHT = round(287 * PX_PER_MM)
-# Physical fold positions: 74.25, 148.5, and 222.75 mm from page top.
-# The printable image begins 5 mm from the page top.
-FOLD_1 = round((74.25 - 5) * PX_PER_MM)
-FOLD_2 = round((148.5 - 5) * PX_PER_MM)
-FOLD_3 = round((222.75 - 5) * PX_PER_MM)
+# Physical page folds at 80 mm and 217 mm. The image has a 5 mm page margin.
+FOLD_TOP = round(75 * PX_PER_MM)
+FOLD_BOTTOM = round(212 * PX_PER_MM)
 INK = '#152534'
 MUTED = '#41515d'
 
@@ -39,7 +37,7 @@ def choose_font(explicit):
     raise SystemExit('找不到繁體中文字型，請以 --font 指定字型檔。')
 
 
-def draw_centered(draw, text, y, size, max_width, font_path, color=INK):
+def centered(draw, text, y, size, max_width, font_path, color=INK):
     while size >= 35:
         font = ImageFont.truetype(font_path, size)
         box = draw.textbbox((0, 0), text, font=font)
@@ -52,20 +50,18 @@ def draw_centered(draw, text, y, size, max_width, font_path, color=INK):
               font=font, fill=color)
 
 
-def make_panel(event_lines, person, height, font_path):
+def make_display(heading, person, font_path):
+    height = FOLD_BOTTOM - FOLD_TOP
     panel = Image.new('RGB', (WIDTH, height), 'white')
     draw = ImageDraw.Draw(panel)
-    for i, line in enumerate(event_lines):
-        size = 46 if i == 0 else (61 if i == len(event_lines) - 1 else 54)
-        draw_centered(draw, line, 40 + i * 64, size, WIDTH - 120,
-                      font_path, MUTED if i == 0 else INK)
-    draw.line((770, 310, WIDTH - 770, 310), fill='#bfc7cd', width=3)
-    draw_centered(draw, person['organization'], 353, 86, WIDTH - 130,
-                  font_path, MUTED)
-    draw_centered(draw, person['name'], 475, 181, WIDTH - 130,
-                  font_path)
-    draw_centered(draw, person['title'], 680, 80, WIDTH - 130,
-                  font_path, MUTED)
+    centered(draw, heading, 165, 58, WIDTH - 140, font_path, MUTED)
+    draw.line((760, 290, WIDTH - 760, 290), fill='#bfc7cd', width=3)
+    centered(draw, person['group'], 430, 112, WIDTH - 140, font_path)
+    centered(draw, person['assignment'], 640, 82, WIDTH - 140,
+             font_path, MUTED)
+    centered(draw, person['position'], 850, 88, WIDTH - 140,
+             font_path, MUTED)
+    centered(draw, person['name'], 1085, 205, WIDTH - 140, font_path)
     return panel
 
 
@@ -77,14 +73,14 @@ def main():
     args = parser.parse_args()
 
     data = json.loads(args.input.read_text(encoding='utf-8'))
-    lines = data['event_lines']
+    heading = data.get('heading', '校園防災應變編組')
     people = data['people']
-    if not 1 <= len(lines) <= 4 or not people:
-        raise SystemExit('event_lines 需有 1 至 4 行，people 至少 1 人。')
+    if not people:
+        raise SystemExit('people 至少需要一筆資料。')
+    required = ('group', 'assignment', 'position', 'name')
     for person in people:
-        if any(not str(person.get(key, '')).strip()
-               for key in ('organization', 'name', 'title')):
-            raise SystemExit('每人均需填寫 organization、name、title。')
+        if any(not str(person.get(key, '')).strip() for key in required):
+            raise SystemExit('每人均需填寫 group、assignment、position、name。')
 
     font_path = choose_font(args.font)
     doc = Document()
@@ -97,18 +93,19 @@ def main():
     with TemporaryDirectory() as tmp:
         for i, person in enumerate(people):
             page = Image.new('RGB', (WIDTH, HEIGHT), 'white')
-            page.paste(make_panel(lines, person, FOLD_1, font_path).rotate(180),
-                       (0, 0))
-            page.paste(make_panel(lines, person, FOLD_2 - FOLD_1,
-                                  font_path), (0, FOLD_1))
+            # Center panel is the front display. Top and bottom panels fold
+            # behind it and overlap to make the triangular support.
+            page.paste(make_display(heading, person, font_path),
+                       (0, FOLD_TOP))
             draw = ImageDraw.Draw(page)
-            for y in (FOLD_1, FOLD_2, FOLD_3):
+            centered(draw, '底座上段', round(FOLD_TOP / 2) - 35, 52,
+                     WIDTH - 130, font_path, '#adb5ba')
+            centered(draw, '底座下段｜與上段重疊固定',
+                     FOLD_BOTTOM + round((HEIGHT - FOLD_BOTTOM) / 2) - 35,
+                     52, WIDTH - 130, font_path, '#adb5ba')
+            for y in (FOLD_TOP, FOLD_BOTTOM):
                 draw.line((0, y, WIDTH, y), fill='#c6cdd1', width=2)
-            draw_centered(draw, '底面 1', FOLD_2 + 390, 66, WIDTH - 130,
-                          font_path, '#adb5ba')
-            draw_centered(draw, '底面 2　與底面 1 重疊', FOLD_3 + 320, 55,
-                          WIDTH - 130,
-                          font_path, '#adb5ba')
+
             image_path = Path(tmp) / f'card_{i + 1}.png'
             page.save(image_path, dpi=(300, 300), optimize=True)
             p = doc.add_paragraph()
@@ -120,8 +117,10 @@ def main():
             p.paragraph_format.line_spacing = 1
             p.add_run().add_picture(str(image_path), width=Mm(200),
                                     height=Mm(287))
+
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        doc.core_properties.title = 'A4 四等份三角桌牌'
+        doc.core_properties.title = '校園防災應變編組桌牌'
+        doc.core_properties.subject = 'A4 中央展示面，上下底座重疊'
         doc.save(args.output)
 
 
