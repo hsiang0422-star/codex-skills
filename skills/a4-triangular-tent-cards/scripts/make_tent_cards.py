@@ -82,7 +82,7 @@ def make_display(school, heading, person, font_path):
     draw.text(((WIDTH - (title_box[2] - title_box[0])) / 2,
                420 - title_box[1]), title, font=title_font, fill=TEAL)
 
-    name = person['name']
+    name = person.get('display_name', person['name'])
     name_size = 132
     while name_size >= 78:
         name_font = ImageFont.truetype(font_path, name_size)
