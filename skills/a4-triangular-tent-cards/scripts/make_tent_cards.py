@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create centered-display A4 triangular tent cards from a JSON roster."""
+"""Create A4 triangular tent cards with two central display faces."""
 
 import argparse
 import json
@@ -15,9 +15,10 @@ from docx.shared import Mm
 PX_PER_MM = 300 / 25.4
 WIDTH = round(200 * PX_PER_MM)
 HEIGHT = round(287 * PX_PER_MM)
-# Physical page folds at 80 mm and 217 mm. The image has a 5 mm page margin.
-FOLD_TOP = round(75 * PX_PER_MM)
-FOLD_BOTTOM = round(212 * PX_PER_MM)
+# Physical folds at 74.25, 148.5, and 222.75 mm; image starts at 5 mm.
+FOLD_1 = round((74.25 - 5) * PX_PER_MM)
+FOLD_2 = round((148.5 - 5) * PX_PER_MM)
+FOLD_3 = round((222.75 - 5) * PX_PER_MM)
 INK = '#152534'
 MUTED = '#41515d'
 
@@ -50,18 +51,16 @@ def centered(draw, text, y, size, max_width, font_path, color=INK):
               font=font, fill=color)
 
 
-def make_display(heading, person, font_path):
-    height = FOLD_BOTTOM - FOLD_TOP
-    panel = Image.new('RGB', (WIDTH, height), 'white')
+def make_display(school, heading, person, font_path):
+    panel = Image.new('RGB', (WIDTH, FOLD_2 - FOLD_1), 'white')
     draw = ImageDraw.Draw(panel)
-    centered(draw, heading, 165, 58, WIDTH - 140, font_path, MUTED)
-    draw.line((760, 290, WIDTH - 760, 290), fill='#bfc7cd', width=3)
-    centered(draw, person['group'], 430, 112, WIDTH - 140, font_path)
-    centered(draw, person['assignment'], 640, 82, WIDTH - 140,
-             font_path, MUTED)
-    centered(draw, person['position'], 850, 88, WIDTH - 140,
-             font_path, MUTED)
-    centered(draw, person['name'], 1085, 205, WIDTH - 140, font_path)
+    centered(draw, school, 70, 51, WIDTH - 140, font_path, MUTED)
+    centered(draw, heading, 138, 54, WIDTH - 140, font_path)
+    draw.line((760, 234, WIDTH - 760, 234), fill='#bfc7cd', width=3)
+    centered(draw, person['group'], 298, 103, WIDTH - 140, font_path)
+    designation = f"職務：{person['assignment']}　職稱：{person['position']}"
+    centered(draw, designation, 454, 62, WIDTH - 140, font_path, MUTED)
+    centered(draw, person['name'], 610, 171, WIDTH - 140, font_path)
     return panel
 
 
@@ -73,6 +72,7 @@ def main():
     args = parser.parse_args()
 
     data = json.loads(args.input.read_text(encoding='utf-8'))
+    school = data.get('school', '國立臺南特殊教育學校')
     heading = data.get('heading', '校園防災應變編組')
     people = data['people']
     if not people:
@@ -93,17 +93,18 @@ def main():
     with TemporaryDirectory() as tmp:
         for i, person in enumerate(people):
             page = Image.new('RGB', (WIDTH, HEIGHT), 'white')
-            # Center panel is the front display. Top and bottom panels fold
-            # behind it and overlap to make the triangular support.
-            page.paste(make_display(heading, person, font_path),
-                       (0, FOLD_TOP))
+            display = make_display(school, heading, person, font_path)
+            # The central pair folds into a V. Invert the upper face so both
+            # sides read upright after folding at the middle crease.
+            page.paste(display.rotate(180), (0, FOLD_1))
+            page.paste(display, (0, FOLD_2))
             draw = ImageDraw.Draw(page)
-            centered(draw, '底座上段', round(FOLD_TOP / 2) - 35, 52,
+            centered(draw, '底座上段', FOLD_1 // 2 - 22, 48,
                      WIDTH - 130, font_path, '#adb5ba')
             centered(draw, '底座下段｜與上段重疊固定',
-                     FOLD_BOTTOM + round((HEIGHT - FOLD_BOTTOM) / 2) - 35,
-                     52, WIDTH - 130, font_path, '#adb5ba')
-            for y in (FOLD_TOP, FOLD_BOTTOM):
+                     FOLD_3 + (HEIGHT - FOLD_3) // 2 - 22, 48,
+                     WIDTH - 130, font_path, '#adb5ba')
+            for y in (FOLD_1, FOLD_2, FOLD_3):
                 draw.line((0, y, WIDTH, y), fill='#c6cdd1', width=2)
 
             image_path = Path(tmp) / f'card_{i + 1}.png'
@@ -119,8 +120,8 @@ def main():
                                     height=Mm(287))
 
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        doc.core_properties.title = '校園防災應變編組桌牌'
-        doc.core_properties.subject = 'A4 中央展示面，上下底座重疊'
+        doc.core_properties.title = '國立臺南特殊教育學校校園防災應變編組桌牌'
+        doc.core_properties.subject = 'A4 中間雙面展示，上下底座重疊'
         doc.save(args.output)
 
 
