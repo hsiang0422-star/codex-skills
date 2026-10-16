@@ -19,8 +19,10 @@ HEIGHT = round(287 * PX_PER_MM)
 FOLD_1 = round((74.25 - 5) * PX_PER_MM)
 FOLD_2 = round((148.5 - 5) * PX_PER_MM)
 FOLD_3 = round((222.75 - 5) * PX_PER_MM)
-INK = '#152534'
-MUTED = '#41515d'
+INK = '#183247'
+MUTED = '#526879'
+TEAL = '#176677'
+GOLD = '#b68d4e'
 
 
 def choose_font(explicit):
@@ -54,12 +56,42 @@ def centered(draw, text, y, size, max_width, font_path, color=INK):
 def make_display(school, heading, person, font_path):
     panel = Image.new('RGB', (WIDTH, FOLD_2 - FOLD_1), 'white')
     draw = ImageDraw.Draw(panel)
-    centered(draw, school, 70, 51, WIDTH - 140, font_path, MUTED)
-    centered(draw, heading, 138, 54, WIDTH - 140, font_path)
-    draw.line((760, 234, WIDTH - 760, 234), fill='#bfc7cd', width=3)
-    centered(draw, f"{person['group']}{person['assignment']}", 338, 91, WIDTH - 140, font_path)
+    panel_height = panel.height
+    draw.rounded_rectangle((58, 47, WIDTH - 58, panel_height - 47),
+                           radius=23, outline='#d6e1e6', width=3)
+    draw.line((105, 48, WIDTH - 105, 48), fill=GOLD, width=7)
+    centered(draw, school, 105, 62, WIDTH - 210, font_path, INK)
+    centered(draw, heading, 200, 66, WIDTH - 210, font_path, TEAL)
+    draw.line((WIDTH // 2 - 215, 308, WIDTH // 2 + 215, 308),
+              fill=GOLD, width=5)
+
+    # All of the person's designation appears on one horizontal line.
+    draw.rounded_rectangle((112, 375, WIDTH - 112, 642),
+                           radius=25, fill='#f2f7f8', outline='#d9e6e8', width=3)
+    role = f"{person['group']}{person['assignment']}"
     formal_name = person.get('formal_name', f"{person['position']} {person['name']}")
-    centered(draw, formal_name, 570, 112, WIDTH - 140, font_path)
+    identity = f"{person['position']}　{formal_name}"
+    gap = 110
+    for size in range(110, 65, -2):
+        font = ImageFont.truetype(font_path, size)
+        role_width = draw.textbbox((0, 0), role, font=font)[2]
+        identity_width = draw.textbbox((0, 0), identity, font=font)[2]
+        if role_width + gap + identity_width <= WIDTH - 330:
+            break
+    else:
+        raise ValueError(f'稱謂過長，無法單行排入桌牌：{role} {identity}')
+    left = (WIDTH - role_width - gap - identity_width) / 2
+    top = 444
+    role_box = draw.textbbox((0, 0), role, font=font)
+    identity_box = draw.textbbox((0, 0), identity, font=font)
+    draw.text((left, top - role_box[1]), role, font=font, fill=TEAL)
+    draw.line((left + role_width + gap / 2, top + 2,
+               left + role_width + gap / 2, top + size - 3),
+              fill=GOLD, width=5)
+    draw.text((left + role_width + gap, top - identity_box[1]),
+              identity, font=font, fill=INK)
+    draw.line((WIDTH // 2 - 75, 735, WIDTH // 2 + 75, 735),
+              fill='#c5d3d9', width=3)
     return panel
 
 
