@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create A4 portrait, three-panel triangular tent cards from JSON."""
+"""Create A4 portrait, four-panel triangular tent cards from JSON."""
 
 import argparse
 import json
@@ -15,8 +15,11 @@ from docx.shared import Mm
 PX_PER_MM = 300 / 25.4
 WIDTH = round(200 * PX_PER_MM)
 HEIGHT = round(287 * PX_PER_MM)
-FOLD_1 = round(94 * PX_PER_MM)
-FOLD_2 = round(193 * PX_PER_MM)
+# Physical fold positions: 74.25, 148.5, and 222.75 mm from page top.
+# The printable image begins 5 mm from the page top.
+FOLD_1 = round((74.25 - 5) * PX_PER_MM)
+FOLD_2 = round((148.5 - 5) * PX_PER_MM)
+FOLD_3 = round((222.75 - 5) * PX_PER_MM)
 INK = '#152534'
 MUTED = '#41515d'
 
@@ -53,15 +56,15 @@ def make_panel(event_lines, person, height, font_path):
     panel = Image.new('RGB', (WIDTH, height), 'white')
     draw = ImageDraw.Draw(panel)
     for i, line in enumerate(event_lines):
-        size = 54 if i == 0 else (73 if i == len(event_lines) - 1 else 67)
-        draw_centered(draw, line, 74 + i * 87, size, WIDTH - 120,
+        size = 46 if i == 0 else (61 if i == len(event_lines) - 1 else 54)
+        draw_centered(draw, line, 40 + i * 64, size, WIDTH - 120,
                       font_path, MUTED if i == 0 else INK)
-    draw.line((770, 448, WIDTH - 770, 448), fill='#bfc7cd', width=3)
-    draw_centered(draw, person['organization'], 506, 103, WIDTH - 130,
+    draw.line((770, 310, WIDTH - 770, 310), fill='#bfc7cd', width=3)
+    draw_centered(draw, person['organization'], 353, 86, WIDTH - 130,
                   font_path, MUTED)
-    draw_centered(draw, person['name'], 679, 210, WIDTH - 130,
+    draw_centered(draw, person['name'], 475, 181, WIDTH - 130,
                   font_path)
-    draw_centered(draw, person['title'], 936, 96, WIDTH - 130,
+    draw_centered(draw, person['title'], 680, 80, WIDTH - 130,
                   font_path, MUTED)
     return panel
 
@@ -99,9 +102,12 @@ def main():
             page.paste(make_panel(lines, person, FOLD_2 - FOLD_1,
                                   font_path), (0, FOLD_1))
             draw = ImageDraw.Draw(page)
-            for y in (FOLD_1, FOLD_2):
+            for y in (FOLD_1, FOLD_2, FOLD_3):
                 draw.line((0, y, WIDTH, y), fill='#c6cdd1', width=2)
-            draw_centered(draw, '底面', FOLD_2 + 370, 72, WIDTH - 130,
+            draw_centered(draw, '底面 1', FOLD_2 + 390, 66, WIDTH - 130,
+                          font_path, '#adb5ba')
+            draw_centered(draw, '底面 2　與底面 1 重疊', FOLD_3 + 320, 55,
+                          WIDTH - 130,
                           font_path, '#adb5ba')
             image_path = Path(tmp) / f'card_{i + 1}.png'
             page.save(image_path, dpi=(300, 300), optimize=True)
@@ -115,7 +121,7 @@ def main():
             p.add_run().add_picture(str(image_path), width=Mm(200),
                                     height=Mm(287))
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        doc.core_properties.title = 'A4 三折三角桌牌'
+        doc.core_properties.title = 'A4 四等份三角桌牌'
         doc.save(args.output)
 
 
