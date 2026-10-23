@@ -12,6 +12,7 @@
 | A4 三折三角桌牌 | `$a4-triangular-tent-cards` |
 | 研習會議逐字稿詳細摘要 | `$meeting-transcript-summary-drive` |
 | 從 GitHub 取用我的技能 | `$my-github-skills` |
+| 國小字音字形互動測驗 | `$chinese-character-quiz` |
 
 ## 在另一台電腦取用
 
