@@ -1,1 +1,4 @@
-cat: /root/.codex/skills/remote-skills/skill-6adacf362ad081919d6fa89ba4496d08/agents/openai.yaml: No such file or directory
+interface:
+  display_name: "注音字形小測驗"
+  short_description: "依課本素材整理易混淆字音字形，產生互動識字測驗"
+  default_prompt: "使用 $chinese-character-quiz，依我提供的課文素材製作注音字形小測驗。"
