@@ -16,6 +16,7 @@ description: 當使用者要求取得、更新或使用其私人 GitHub 儲存�
 | 臺南特教工程進度總覽 | `tnmr-project-progress-update` |
 | A4 三折三角桌牌 | `a4-triangular-tent-cards` |
 | 研習會議逐字稿詳細摘要 | `meeting-transcript-summary-drive` |
+| FBA／PBS 行為事件評量 | `fba-pbs-event-assessment` |
 
 當使用者要求取用其中一項技能時，先確認本機個人技能目錄中是否已有完整技能，再檢查 GitHub 對應目錄的內容。若缺少或使用者要求最新版，從上述私人儲存庫安裝該技能的整個資料夾（包含 `SKILL.md`、`scripts/`、`references/`、`assets/` 等實際存在的檔案），而非只下載 `SKILL.md`。可使用已安裝的 `skill-installer`；它不覆蓋同名目錄，因此更新時先比對內容，將不同的本機版本備份，再以 GitHub 版本取代。不要覆蓋未備份的本機修改。確認新資料夾的 `SKILL.md` 可讀後，依最新內容完成使用者原本的任務。
 
