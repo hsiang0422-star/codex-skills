@@ -13,6 +13,7 @@
 | 研習會議逐字稿詳細摘要 | `$meeting-transcript-summary-drive` |
 | 從 GitHub 取用我的技能 | `$my-github-skills` |
 | 國小字音字形互動測驗 | `$chinese-character-quiz` |
+| FBA / PBS 事件紀錄與功能假設 | `$fba-pbs-event-assessment` |
 
 ## 在另一台電腦取用
 
@@ -21,5 +22,3 @@
 > 請從我的私人 GitHub 儲存庫 hsiang0422-star/codex-skills 安裝 skills/my-github-skills；再從這個儲存庫取得我需要的個人技能。
 
 完成第一次安裝後，可以直接說「從 GitHub 取得我的研習摘要技能」或「更新我的三折桌牌技能」。Codex 會依 `my-github-skills` 的指引比對、備份並取回對應的完整技能資料夾。技能安裝或更新後，如果尚未出現在技能清單，請開啟新對話或重新啟動 Codex。
-
-這台 Mac 會把上述個人技能從 `~/.codex/skills/` 單向備份到 GitHub；其他電腦按需從 GitHub 取得。各電腦的 GitHub 登入與 Codex 連線需要各自完成。Google 雲端硬碟的「技能資料夾」另有備份，不會因 GitHub 更新而自動改寫。
