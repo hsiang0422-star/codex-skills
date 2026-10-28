@@ -1,14 +1,20 @@
-# FBA �ƥ�����u�@�x
+# FBA 事件紀錄工作台
 
-����u���� FBA/PBS �ƥ��z�����A�䴩�h�q��������BMo-ABC ���B��ƥ�K�n�BCSV �P Word �iŪ����ץX�C
+免 Token 的網站交接流程：使用者在網頁複製 FBA 程序，開啟自己的 Gemini／ChatGPT 帳號，在該平台上傳音檔與 DOCX，再把回傳 JSON 貼回網頁預覽和匯出。網站不使用網站作者的 Token，也不接收音檔。
 
-## �����ϥ�
+## 使用流程
 
-�ݭn Node.js 18 �Χ�s�����C�]�w�����ܼ� FBA_API_BASE_URL�BFBA_API_KEY�]�H�Υi�諸 FBA_ANALYSIS_MODEL�^�A���� node server.js�A�A�}�� http://localhost:8787�C�y���A�ȶ����Ѭۮe�� /audio/transcriptions �P /chat/completions API�C���]�w�A�Ȯɭ���������ΡA�����i�K�v�r�Z�öץX�C
+1. 開啟網站頁面並按「複製 FBA 程序」。
+2. 開啟 Gemini 或 ChatGPT，以使用者自己的登入帳號貼上指令並上傳音檔及空白 DOCX。
+3. 要求依範本填表並輸出 JSON。
+4. 把純 JSON 貼回網頁並匯入，逐筆覆核後下載 CSV／Word 可讀表格。
 
-## ���p�P����
+## Skill 安裝
 
-��l���ɷ|�浹 FBA_API_BASE_URL ���V���A�ȡF�����B�n��r�L�k����A��ť�쭵�T�����m�W�C���n�N�ӷP�����e�ܥ��g���c�֭㪺�ĤT��C�Y�m�W�����d�b�˸m���A���ϥξ��c�֭㪺�����Φa�ݻy�����ѡC�����W��²�������W�h���O�i�a����H�W���Ѿ��C
+安裝方式和 Gemini CLI、Gemini 網頁版、ChatGPT 的用法見 skills/fba-pbs-event-assessment/INSTALL.md。此 GitHub 儲存庫目前為私人；未獲儲存庫權限者需由管理者授權，或由管理者另行分享單一 Skill 檔案。
 
-��� FBA DOCX �d���|�����ѡA�G�ثe����X�зǵ��c�ƪ���A�|���M�έ�d�������C�\����R�Ҭ������Ұ��]�A���O�E�_�C
+## 隱私與限制
 
+原始音檔由使用者直接上傳到其選擇的 Gemini／ChatGPT 服務，並依使用者該平台帳號、工作區設定與條款處理。網站不會先遮罩音檔；轉錄後的姓名替換不能保證雲端服務未接觸原音真名。若錄音不得上雲，先使用機構核准的本機／地端轉錄，再送去識別文字給核准的模型。
+
+DOCX 範本尚未隨專案提供，故網頁可匯入 AI 回傳內容並匯出標準結構表，尚未驗證符合任何特定範本版面。Mo-ABC 與功能原因均需人員及團隊覆核。
