@@ -1,0 +1,4 @@
+interface:
+  display_name: "學校公文擬稿"
+  short_description: "擬寫簽呈、對外函稿與開會通知單，標記待補資料"
+  default_prompt: "使用 $taiwan-school-document-drafting，依以下案情擬寫適用的公文草稿並標示待補資訊。"
