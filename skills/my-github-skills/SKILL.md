@@ -9,6 +9,7 @@ description: 當使用者要求取得、更新或使用其私人 GitHub 儲存�
 
 | 使用者可能使用的名稱 | 技能目錄 |
 | --- | --- |
+| Dashi PPT 視覺設計組合技能 | `dashi-ppt` |
 | 學校公文擬稿 | `taiwan-school-official-writing` |
 | 學校公告與圖片 | `idea-to-web-content` |
 | 校園修繕照片月報 | `maintenance-photo-report` |

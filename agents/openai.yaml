@@ -1,0 +1,9 @@
+interface:
+  display_name: "Dashi PPT 視覺設計"
+  short_description: "整合簡報視覺、手繪畫風、圖解設計與字幕白板動畫"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#176D68"
+  default_prompt: "Use $dashi-ppt to plan a clear visual direction and diagrams for this presentation."
+policy:
+  allow_implicit_invocation: true

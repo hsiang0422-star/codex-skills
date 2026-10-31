@@ -4,6 +4,7 @@
 
 | 中文名稱 | 英文叫用名稱 |
 | --- | --- |
+| Dashi PPT 視覺設計組合技能 | `$dashi-ppt` |
 | 學校公文擬稿 | `$taiwan-school-official-writing` |
 | 學校公告與圖片 | `$idea-to-web-content` |
 | 校園修繕照片月報 | `$maintenance-photo-report` |
