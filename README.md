@@ -16,6 +16,7 @@
 | 國小字音字形互動測驗 | `$chinese-character-quiz` |
 | FBA / PBS 事件紀錄與功能假設 | `$fba-pbs-event-assessment` |
 | 電影感產品宣傳影片（video-shotcraft，原作者 Vincentwei1021，Apache-2.0） | `$video-shotcraft` |
+| 會議電子簽到（手機手寫簽名存到 Google 雲端硬碟） | `$meeting-signin` |
 
 ## 在另一台電腦取用
 
