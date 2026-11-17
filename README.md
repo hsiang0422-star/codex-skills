@@ -17,6 +17,7 @@
 | FBA / PBS 事件紀錄與功能假設 | `$fba-pbs-event-assessment` |
 | 電影感產品宣傳影片（video-shotcraft，原作者 Vincentwei1021，Apache-2.0） | `$video-shotcraft` |
 | 會議電子簽到（手機手寫簽名存到 Google 雲端硬碟） | `$meeting-signin` |
+| 校慶來賓簽到網站與名單更新 | `$tnmr-anniversary-checkin-update` |
 
 ## 在另一台電腦取用
 
@@ -24,4 +25,4 @@
 
 > 請從我的私人 GitHub 儲存庫 hsiang0422-star/codex-skills 安裝 skills/my-github-skills；再從這個儲存庫取得我需要的個人技能。
 
-完成第一次安裝後，可以直接說「從 GitHub 取得我的研習摘要技能」或「更新我的三折桌牌技能」。Codex 會依 `my-github-skills` 的指引比對、備份並取回對應的完整技能資料夾。技能安裝或更新後，如果尚未出現在技能清單，請開啟新對話或重新啟動 Codex。
+完成第一次安裝後，可以直接說「從 GitHub 取得我的研習摘要技能」或「更新我的三折桌牌技能」、「取得校慶來賓簽到更新技能」。Codex 會依 `my-github-skills` 的指引比對、備份並取回對應的完整技能資料夾。技能安裝或更新後，如果尚未出現在技能清單，請開啟新對話或重新啟動 Codex。
