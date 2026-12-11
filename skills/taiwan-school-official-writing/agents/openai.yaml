@@ -1,2 +1,4 @@
 interface:
-  display_name: "學校公文擬稿"
+  display_name: "學校公文擬稿（整合版入口）"
+  short_description: "舊名稱轉用同一套公文擬稿與回函規則，保留既有叫用方式"
+  default_prompt: "使用 $taiwan-school-official-writing，先載入合併後的 taiwan-school-document-drafting 完整規則，再依來文擬稿。"

@@ -1,4 +1,4 @@
 interface:
-  display_name: "學校公文擬稿"
-  short_description: "擬寫通知單、簽呈、函稿及聘任函，標記待補資料"
-  default_prompt: "使用 $taiwan-school-document-drafting，擬寫公文草稿；主任初核後陳校長核示，奉核後再辦理。"
+  display_name: "學校公文擬稿與回函"
+  short_description: "貼上來文即擬辦、回函與會辦，參考筆記本教材並核對官方規範"
+  default_prompt: "使用 $taiwan-school-document-drafting，依我貼上的公文擬辦、回函或會辦；參考公文書寫筆記本，主任初核後陳請校長核示。"
