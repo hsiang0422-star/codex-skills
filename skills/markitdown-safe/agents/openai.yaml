@@ -1,0 +1,4 @@
+interface:
+  display_name: "MarkItDown 離線安全轉換"
+  short_description: "Convert Word and Excel locally with PDF and network disabled"
+  default_prompt: "使用 $markitdown-safe 將指定的 Word 或 Excel 檔案離線轉換為 Markdown。"
