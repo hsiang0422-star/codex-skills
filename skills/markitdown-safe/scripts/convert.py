@@ -1,10 +1,11 @@
-"""Local DOCX/XLSX-only MarkItDown adapter. Linux seccomp is required."""
+"""Local DOCX/XLSX/PDF MarkItDown adapter with separate PDF runtime. Linux seccomp is required."""
 import argparse
 import ctypes
 import errno
 import io
 import importlib.metadata
 import re
+import resource
 import os
 from pathlib import Path
 import stat
@@ -16,6 +17,11 @@ MAX_INPUT = 20 * 1024 * 1024
 MAX_EXPANDED = 100 * 1024 * 1024
 MAX_OUTPUT = 16 * 1024 * 1024
 FORMATS = {".docx": "word/document.xml", ".xlsx": "xl/workbook.xml"}
+SUPPORTED = {*FORMATS, ".pdf"}
+PDF_MAX_INPUT = 10 * 1024 * 1024
+PDF_TIMEOUT = 35
+PDF_CPU_SECONDS = 20
+PDF_MAX_AS = 2 * 1024 * 1024 * 1024
 
 def isolate():
     # Fail closed: network syscalls and child execution blocked at kernel level.
@@ -83,10 +89,11 @@ def preflight(data, ext):
         if "[Content_Types].xml" not in names or FORMATS[ext] not in names:
             raise ValueError("副檔名和 OOXML 內容不一致")
 
-def verify_runtime():
+def verify_runtime(ext):
     def norm(name):
         return re.sub(r"[-_.]+", "-", name).lower()
-    lock = Path(__file__).resolve().parent.parent / "references/requirements-linux-x86_64-py312.txt"
+    lockfile = "requirements-pdf-linux-x86_64-py312.txt" if ext == ".pdf" else "requirements-linux-x86_64-py312.txt"
+    lock = Path(__file__).resolve().parent.parent / "references" / lockfile
     expected = dict((norm(line.split("==")[0]), line.split("==")[1].split()[0])
                     for line in lock.read_text(encoding="utf-8").splitlines() if line.strip())
     actual = {norm(d.metadata["Name"]): d.version for d in importlib.metadata.distributions()}
@@ -95,19 +102,35 @@ def verify_runtime():
 
 def worker(ext):
     isolate()
-    verify_runtime()
-    if ext not in FORMATS:
-        raise ValueError("只支援 DOCX/XLSX；PDF 已停用")
-    data = sys.stdin.buffer.read(MAX_INPUT + 1)
-    if not data or len(data) > MAX_INPUT:
-        raise ValueError("檔案大小超過 20 MiB 或檔案空白")
-    preflight(data, ext)
-    from markitdown import MarkItDown, StreamInfo, __version__
-    from markitdown.converters import DocxConverter, XlsxConverter
+    if ext not in SUPPORTED:
+        raise ValueError("僅支援 DOCX/XLSX/PDF")
+    verify_runtime(ext)
+    limit = PDF_MAX_INPUT if ext == ".pdf" else MAX_INPUT
+    if ext == ".pdf":
+        resource.setrlimit(resource.RLIMIT_CPU, (PDF_CPU_SECONDS, PDF_CPU_SECONDS + 1))
+        resource.setrlimit(resource.RLIMIT_AS, (PDF_MAX_AS, PDF_MAX_AS))
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
+    data = sys.stdin.buffer.read(limit + 1)
+    if not data or len(data) > limit:
+        raise ValueError("檔案超過格式大小限制或檔案空白")
+    if ext == ".pdf":
+        if not re.match(rb"%PDF-[12]\.[0-9]", data[:8]):
+            raise ValueError("副檔名和 PDF 內容不一致")
+    else:
+        preflight(data, ext)
+    from markitdown import MarkItDown, StreamInfo, PdfLimits, __version__
+    from markitdown.converters import DocxConverter, XlsxConverter, PdfConverter
     if __version__ != "0.1.10":
         raise RuntimeError("MarkItDown 版本未經稽核")
-    md = MarkItDown(enable_builtins=False, enable_plugins=False)
-    md.register_converter(DocxConverter() if ext == ".docx" else XlsxConverter())
+    if ext == ".pdf":
+        md = MarkItDown(enable_builtins=False, enable_plugins=False, pdf_limits=PdfLimits(
+            max_input_bytes=PDF_MAX_INPUT, max_chars_per_page=50000,
+            max_total_chars=500000, max_output_chars=500000))
+        md.register_converter(PdfConverter())
+    else:
+        md = MarkItDown(enable_builtins=False, enable_plugins=False)
+        md.register_converter(DocxConverter() if ext == ".docx" else XlsxConverter())
     result = md.convert_stream(io.BytesIO(data), stream_info=StreamInfo(extension=ext))
     output = result.markdown.encode("utf-8")
     if not output.strip() or len(output) > MAX_OUTPUT:
@@ -115,7 +138,7 @@ def worker(ext):
     sys.stdout.buffer.write(output)
 
 def run():
-    parser = argparse.ArgumentParser(description="只接受本機 DOCX/XLSX，PDF 及網路停用")
+    parser = argparse.ArgumentParser(description="只接受本機 DOCX/XLSX/PDF；網路與外掛停用")
     parser.add_argument("source")
     parser.add_argument("-o", "--output")
     args = parser.parse_args()
@@ -123,20 +146,21 @@ def run():
         raise ValueError("網址不受支援")
     source = Path(args.source)
     ext = source.suffix.lower()
-    if ext not in FORMATS:
-        raise ValueError("只支援 .docx/.xlsx；PDF 已停用")
+    if ext not in SUPPORTED:
+        raise ValueError("只支援 .docx/.xlsx/.pdf")
     if not source.is_file() or source.is_symlink():
         raise ValueError("請指定本機一般檔案（不接受符號連結）")
     target = Path(args.output) if args.output else source.with_suffix(".md")
     if target.suffix.lower() != ".md" or target.exists() or target.is_symlink():
         raise ValueError("輸出必須為尚不存在的 .md 檔")
+    limit = PDF_MAX_INPUT if ext == ".pdf" else MAX_INPUT
     with source.open("rb") as f:
-        data = f.read(MAX_INPUT + 1)
-    if not data or len(data) > MAX_INPUT:
-        raise ValueError("檔案大小超過 20 MiB 或檔案空白")
+        data = f.read(limit + 1)
+    if not data or len(data) > limit:
+        raise ValueError("檔案超過格式大小限制或檔案空白")
     env = {"PATH": os.defpath, "LANG": "C.UTF-8", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
-    process = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve()), "--worker", ext],
-                             input=data, capture_output=True, timeout=90, env=env, check=False)
+    process = subprocess.run([sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--worker", ext],
+                             input=data, capture_output=True, timeout=PDF_TIMEOUT if ext == ".pdf" else 90, env=env, check=False)
     if process.returncode:
         raise RuntimeError("轉換未完成： " + process.stderr.decode("utf-8", errors="replace")[-1000:])
     if not process.stdout.strip() or len(process.stdout) > MAX_OUTPUT:
