@@ -4,7 +4,7 @@
 
 | 中文名稱 | 英文叫用名稱 |
 | --- | --- |
-| MarkItDown 離線安全轉換（DOCX/XLSX，PDF 停用） | `$markitdown-safe` |
+| MarkItDown 離線轉換（DOCX/XLSX/PDF，PDF 獨立限額模式） | `$markitdown-safe` |
 | Dashi PPT 視覺設計組合技能 | `$dashi-ppt` |
 | 學校公文擬稿與回函（含NotebookLM公文書寫規則） | `$taiwan-school-document-drafting`；舊名稱 `$taiwan-school-official-writing` 轉用同一規則 |
 | 學校公告與圖片 | `$idea-to-web-content` |
