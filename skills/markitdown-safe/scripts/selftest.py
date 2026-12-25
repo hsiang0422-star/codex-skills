@@ -35,7 +35,7 @@ def main():
         pdf=root/"拒絕.pdf"; pdf.write_bytes(b"%PDF-1.7\n"); disguised=root/"偽裝.docx"; disguised.write_bytes(pdf.read_bytes())
         for p in [pdf,disguised,"https://example.invalid/a.docx"]:
             assert invoke(p).returncode!=0
-        print("PDF、偽裝副檔名、網址拒絕 PASS")
+        print("Office 環境隔離 PDF、偽裝副檔名、網址拒絕 PASS")
         bad=root/"外部關聯.docx"; make_word(bad)
         with zipfile.ZipFile(bad,"a") as z:
             z.writestr("word/_rels/document.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" TargetMode="External" Target="https://example.invalid/" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"/></Relationships>')
